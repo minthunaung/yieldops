@@ -1,0 +1,7 @@
+results/*.joblib
+results/*.pt
+results/*.npz
+data/
+*.pkl
+__pycache__/
+.venv*/

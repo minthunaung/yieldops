@@ -1,0 +1,21 @@
+{
+  "id": "minthunaung/wm811k-lot-disjoint-cnn",
+  "title": "wm811k-lot-disjoint-cnn",
+  "code_file": "wm811k-lot-disjoint-cnn.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "enable_tpu": false,
+  "dataset_sources": [
+    "qingyi/wm811k-wafer-map"
+  ],
+  "machine_shape": "NvidiaTeslaT4",
+  "keywords": [
+    "wafer-map",
+    "wm-811k",
+    "lot-disjoint",
+    "yield"
+  ]
+}
