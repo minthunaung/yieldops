@@ -1,0 +1,209 @@
+{
+  "method": "Held-out validation split of TRAIN only: train 30,412 split 85/15 stratified by label combination, seed 43 (sub-train 25,850 / validation 4,562). RandomForest 150 trees, class_weight=balanced_subsample, seed 42, 184 features. Grid 0.30-0.70 step 0.05 per label, maximising that label's F1 on validation (tie-break: closest to 0.50, then lower). Thresholds then applied to a model re-trained on the FULL train set (30,412, seed 42) and evaluated on the held-out test set (7,603). Test was never used for tuning.",
+  "grid": [
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7
+  ],
+  "thresholds": {
+    "Center": 0.5,
+    "Donut": 0.45,
+    "Edge-Loc": 0.45,
+    "Edge-Ring": 0.45,
+    "Loc": 0.45,
+    "Near-full": 0.5,
+    "Random": 0.5,
+    "Scratch": 0.3
+  },
+  "validation": {
+    "n": 4562,
+    "sub_train_n": 25850,
+    "macro_f1_at_0.50": 0.8969990972343466,
+    "macro_f1_tuned": 0.9040332150973738,
+    "subset_accuracy_at_0.50": 0.6321788689171416,
+    "subset_accuracy_tuned": 0.6313020604997808,
+    "hamming_accuracy_at_0.50": 0.9332529592284086,
+    "hamming_accuracy_tuned": 0.9334721613327488,
+    "per_label": {
+      "Center": {
+        "threshold": 0.5,
+        "validation_f1": 0.9233610341643582,
+        "validation_support": 1560
+      },
+      "Donut": {
+        "threshold": 0.45,
+        "validation_f1": 0.9224723115398357,
+        "validation_support": 1440
+      },
+      "Edge-Loc": {
+        "threshold": 0.45,
+        "validation_f1": 0.8844024747639205,
+        "validation_support": 1560
+      },
+      "Edge-Ring": {
+        "threshold": 0.45,
+        "validation_f1": 0.9453441295546559,
+        "validation_support": 1440
+      },
+      "Loc": {
+        "threshold": 0.45,
+        "validation_f1": 0.9061473486625997,
+        "validation_support": 2160
+      },
+      "Near-full": {
+        "threshold": 0.5,
+        "validation_f1": 1.0,
+        "validation_support": 18
+      },
+      "Random": {
+        "threshold": 0.5,
+        "validation_f1": 0.7949234488315874,
+        "validation_support": 2280
+      },
+      "Scratch": {
+        "threshold": 0.3,
+        "validation_f1": 0.8556149732620321,
+        "validation_support": 104
+      }
+    }
+  },
+  "test": {
+    "n": 7603,
+    "v1_at_0.50": {
+      "subset_accuracy": 0.6229120084177299,
+      "hamming_accuracy": 0.9310469551492832,
+      "hamming_loss": 0.06895304485071682,
+      "macro_f1": 0.8952082842032515,
+      "per_label": [
+        {
+          "label": "Center",
+          "support": 2600,
+          "precision": 0.8885704048728055,
+          "recall": 0.9538461538461539,
+          "f1": 0.9200519384158783
+        },
+        {
+          "label": "Donut",
+          "support": 2400,
+          "precision": 0.9682174113311838,
+          "recall": 0.8758333333333334,
+          "f1": 0.9197112229271495
+        },
+        {
+          "label": "Edge-Loc",
+          "support": 2600,
+          "precision": 0.9335094671950682,
+          "recall": 0.8153846153846154,
+          "f1": 0.870457811537672
+        },
+        {
+          "label": "Edge-Ring",
+          "support": 2400,
+          "precision": 0.9269277351635042,
+          "recall": 0.9566666666666667,
+          "f1": 0.9415624359237236
+        },
+        {
+          "label": "Loc",
+          "support": 3600,
+          "precision": 0.9455205811138014,
+          "recall": 0.8677777777777778,
+          "f1": 0.9049826187717266
+        },
+        {
+          "label": "Near-full",
+          "support": 30,
+          "precision": 0.9666666666666667,
+          "recall": 0.9666666666666667,
+          "f1": 0.9666666666666667
+        },
+        {
+          "label": "Random",
+          "support": 3800,
+          "precision": 0.725027808676307,
+          "recall": 0.8576315789473684,
+          "f1": 0.7857745629897529
+        },
+        {
+          "label": "Scratch",
+          "support": 173,
+          "precision": 0.9848484848484849,
+          "recall": 0.7514450867052023,
+          "f1": 0.8524590163934426
+        }
+      ]
+    },
+    "tuned": {
+      "subset_accuracy": 0.6190977245824016,
+      "hamming_accuracy": 0.9316223859003026,
+      "hamming_loss": 0.06837761409969749,
+      "macro_f1": 0.8999339965982832,
+      "per_label": [
+        {
+          "label": "Center",
+          "support": 2600,
+          "precision": 0.8885704048728055,
+          "recall": 0.9538461538461539,
+          "f1": 0.9200519384158783
+        },
+        {
+          "label": "Donut",
+          "support": 2400,
+          "precision": 0.9503766061143111,
+          "recall": 0.89375,
+          "f1": 0.921193901653425
+        },
+        {
+          "label": "Edge-Loc",
+          "support": 2600,
+          "precision": 0.9089052287581699,
+          "recall": 0.8557692307692307,
+          "f1": 0.8815372424722663
+        },
+        {
+          "label": "Edge-Ring",
+          "support": 2400,
+          "precision": 0.9154874213836478,
+          "recall": 0.9704166666666667,
+          "f1": 0.9421521035598706
+        },
+        {
+          "label": "Loc",
+          "support": 3600,
+          "precision": 0.9203084832904884,
+          "recall": 0.895,
+          "f1": 0.9074778200253485
+        },
+        {
+          "label": "Near-full",
+          "support": 30,
+          "precision": 0.9666666666666667,
+          "recall": 0.9666666666666667,
+          "f1": 0.9666666666666667
+        },
+        {
+          "label": "Random",
+          "support": 3800,
+          "precision": 0.725027808676307,
+          "recall": 0.8576315789473684,
+          "f1": 0.7857745629897529
+        },
+        {
+          "label": "Scratch",
+          "support": 173,
+          "precision": 0.9285714285714286,
+          "recall": 0.8265895953757225,
+          "f1": 0.8746177370030581
+        }
+      ]
+    }
+  },
+  "model": "RandomForest 150 trees, class_weight=balanced_subsample, seed 42; 184 features",
+  "split": "stratified by label combination, 80/20, seed 42; train 30,412 / test 7,603"
+}

@@ -4,6 +4,19 @@ Classify yield loss as **Test / Product / Technology**, then improve — with
 honest, lot-disjoint benchmarks on public data only. No company data, no
 Infineon data anywhere. Synthetic labelling is marked synthetic wherever used.
 
+## Latest scores (measured, 8 Dec 2026)
+
+| Model | Headline |
+|---|---|---|
+| CNN, WM-811K | test accuracy **92.4%**, macro-F1 **0.740** (n=25,518 wafers / 1,615 lots, lot-disjoint, 10 epochs). A deeper CNN with augmentation is running on free Kaggle 2x T4 — no score from it yet, do not quote one |
+| RF, WM-811K | lot-disjoint accuracy **93.3%**, macro-F1 **0.545** (300 trees, 289 features: + radial/angular profiles + spatial stats) |
+| MixedWM38 RF | subset accuracy **61.9%**, Hamming **93.2%**, macro-F1 **0.900** (per-label thresholds tuned on validation only: Scratch 0.30, Donut/Edge-Loc/Edge-Ring/Loc 0.45, others 0.50) |
+| AI4I RF | fail-F1 **0.621**, ROC-AUC **0.957** (TWF-only F1 0.000 — route to Review) |
+| C-MAPSS RF | RUL MAE **29.39** cycles, imminent F1 **0.873** |
+
+Units rule used everywhere in this repo and the demo: **F1 always a decimal,
+accuracy always a percentage**, metric labelled in every cell.
+
 ## Models (trained weights — on Kaggle, not here)
 
 The trained models live on Kaggle, because the two largest files (625 MB,
@@ -13,9 +26,9 @@ The trained models live on Kaggle, because the two largest files (625 MB,
 
 | File | Model | Headline, measured |
 |---|---|---|
-| `cnn_lot_disjoint.pt` | 4-block CNN, WM-811K, 10 epochs on Kaggle 2x T4 | test accuracy **0.924**, macro-F1 **0.740** (n=25,518 wafers / 1,615 lots, lot-disjoint) |
-| `wm811k_rf.joblib` | RandomForest 200 trees, WM-811K | lot-disjoint accuracy **0.923**, macro-F1 **0.420** |
-| `mixedwm38_rf.joblib` | RandomForest 150 trees, multi-label, MixedWM38 | subset **0.620**, Hamming **0.931**, macro-F1 **0.894** |
+| `cnn_lot_disjoint.pt` | 4-block CNN, WM-811K, 10 epochs on Kaggle 2x T4 | test accuracy **92.4%**, macro-F1 **0.740** (n=25,518 wafers / 1,615 lots, lot-disjoint) |
+| `wm811k_rf.joblib` | RandomForest 300 trees, WM-811K, 289 features | lot-disjoint accuracy **93.3%**, macro-F1 **0.545** (Edge-Loc 0.33, Loc 0.11; Scratch still 0.00) |
+| `mixedwm38_rf.joblib` | RandomForest 150 trees, multi-label, MixedWM38 | subset accuracy **61.9%**, Hamming **93.2%**, macro-F1 **0.900** (with per-label thresholds in `mixedwm38_thresholds.json`) |
 | `ai4i_rf.joblib` | RandomForest 300 trees, AI4I | fail-F1 **0.621**, ROC-AUC **0.957** (TWF-only F1 0.000 — route to Review) |
 | `cmapss_rf_rul.joblib` | RandomForest regressor, C-MAPSS RUL | MAE **29.39** cycles |
 | `cmapss_rf_imminent.joblib` | RandomForest, C-MAPSS imminent failure | F1 **0.873**, ROC-AUC **0.989** |
@@ -61,8 +74,15 @@ Test / Product / Technology task, and no public dataset labels it.
 
 - `train_cnn_kaggle.py` / `gpu/wm811k-lot-disjoint-cnn.ipynb` — CNN training
   (Kaggle 2x T4, lot-disjoint split, seed 42). Colab variant alongside.
+- `train_cnn_kaggle.py` / `gpu/wm811k-lot-disjoint-cnn.ipynb` — CNN
+  training with augmentation, class-balanced sampling, 5-block CNN, 25 epochs —
+  running on Kaggle, no score from it yet.
 - `lot_disjoint_fabeye.py` — WM-811K lot-disjoint RandomForest baseline.
+- `rf_lot_disjoint.py` — WM-811K lot-disjoint RandomForest
+  (radial/angular profiles + spatial stats, macro-F1 0.545).
 - `mixedwm38_diagnose.py` — MixedWM38 multi-label RF.
+- `mixedwm38_threshold_tune.py` — MixedWM38 per-label threshold tuning
+  (macro-F1 0.900, tuned on validation only).
 - `tool_fault_ai4i.py` — AI4I tool-fault RF (replacement for blocked PHM 2018).
 - `cmapss_baseline.py` — C-MAPSS RUL + imminent RF.
 - `conformal_rf.py` — split-conformal gate on the WM-811K RF

@@ -12,9 +12,7 @@ Run:  python3 kaggle_upload_models.py [--dry-run]
 State (upload tokens) is kept in kaggle_upload_state.json next to this script
 so a re-run skips files already uploaded. Tokens are never printed.
 
-Min approved this run at 21:37 JST 7 Dec 2026 (best-fit split: models on
-Kaggle, code on GitHub), including running upload code despite the earlier
-execution-risk flag.
+Min approved this run at 08:27 JST 8 Dec 2026, including running upload code despite the execution-risk flag.
 """
 import json
 import os
@@ -48,13 +46,19 @@ FILES = [
     ("cmapss_rf_imminent.txt", "C-MAPSS imminent RF: features, split, load line"),
     ("wm811k_rf.joblib", "RandomForest 200 trees, WM-811K lot-disjoint, macro-F1 0.420"),
     ("wm811k_rf.txt", "WM-811K RF: features, split, load line"),
+    ("wm811k_rf.joblib", "RandomForest 300 trees, WM-811K lot-disjoint, macro-F1 0.545"),
+    ("wm811k_rf.txt", "WM-811K RF: features, split, load line"),
+    ("rf_summary.md", "RF run details: radial/angular features, per-class F1"),
+    ("rf_per_class.csv", "RF per-class precision/recall/F1, lot-disjoint test n=3,259"),
+    ("mixedwm38_thresholds.json", "MixedWM38 per-label thresholds, tuned on validation only"),
+    ("mixedwm38_threshold_summary.md", "MixedWM38 threshold tuning details, macro-F1 0.900"),
     ("README.md", "Dataset README: models, metrics, benchmarks, load instructions, safety, licence"),
 ]
 
 DESCRIPTION = (
     "Trained models for the YieldOps public-data yield workflow: classify yield "
     "loss as Test / Product / Technology, then improve. CNN (WM-811K, lot-disjoint, "
-    "test accuracy 0.924 / macro-F1 0.740) plus RandomForest baselines for WM-811K, "
+    "test accuracy 0.924 / macro-F1 0.740) plus WM-811K RF (macro-F1 0.545) and MixedWM38 tuned thresholds (macro-F1 0.900), plus RandomForest baselines for WM-811K, "
     "MixedWM38 (macro-F1 0.894), AI4I tool-fault (fail-F1 0.621) and NASA C-MAPSS "
     "RUL (MAE 29.39). All trained only on public data; no company data. "
     "Code that trains these models is on GitHub; this dataset holds the model "
@@ -106,9 +110,13 @@ def upload_file(name, dry_run=False):
     print(f"upload {name} ({size} bytes)...", flush=True)
     if dry_run:
         return "DRYRUN-TOKEN"
+    # Current Blob API (ApiStartBlobUploadRequest, POST /api/v1/blobs/upload).
+    # The deprecated /datasets/upload/file endpoint ignored the JSON fileName
+    # and stored every blob as "filename.ext", which made create/new fail
+    # with "Path must be non-null". The blob API takes the name explicitly.
     status, body = api_json(
-        "POST", f"/api/v1/datasets/upload/file/{size}/{mtime}",
-        {"fileName": name, "contentLength": size,
+        "POST", "/api/v1/blobs/upload",
+        {"type": "DATASET", "name": name, "contentLength": size,
          "lastModifiedEpochSeconds": mtime}, timeout=120)
     if status != 200 or not isinstance(body, dict) or "token" not in body:
         raise RuntimeError(f"upload/file failed for {name}: status={status} body={str(body)[:500]}")
@@ -117,9 +125,15 @@ def upload_file(name, dry_run=False):
     if not create_url:
         raise RuntimeError(f"upload/file returned no createUrl for {name}: {str(body)[:300]}")
     # PUT the bytes to the signed URL (no auth). curl streams from disk.
+    # Google resumable-upload sessions REQUIRE a Content-Range header;
+    # without it the PUT hangs indefinitely (observed: 962 KB file stalled
+    # >2 min, status query also timed out; with the header a 4 KB file
+    # uploaded in <1 s, HTTP 200).
     t0 = time.time()
     cp = subprocess.run(
-        ["curl", "-sS", "-X", "PUT", "--upload-file", path, create_url],
+        ["curl", "-sS", "-X", "PUT",
+         "-H", f"Content-Range: bytes 0-{size - 1}/{size}",
+         "--upload-file", path, create_url],
         capture_output=True, text=True, timeout=3600)
     if cp.returncode != 0:
         raise RuntimeError(f"PUT failed for {name}: rc={cp.returncode} err={cp.stderr[:500]}")
@@ -152,7 +166,7 @@ def main():
     files_payload = [{"token": tokens[name], "description": desc}
                      for name, desc in FILES]
     if exists:
-        payload = {"versionNotes": "YieldOps trained models v1 (CNN + 5 RF baselines)",
+        payload = {"versionNotes": "WM-811K RF (macro-F1 0.545) + MixedWM38 tuned thresholds (macro-F1 0.900); CNN with augmentation still running",
                    "files": files_payload,
                    "description": DESCRIPTION}
         status, body = api_json(
@@ -161,11 +175,11 @@ def main():
         action = "create/version"
     else:
         payload = {"ownerSlug": OWNER, "slug": SLUG,
-                   "title": "YieldOps — trained models (WM-811K CNN + RF baselines)",
+                   "title": "YieldOps trained models — WM-811K CNN + RF",
                    "licenseName": "CC-BY-4.0", "isPrivate": False,
                    "subtitle": "Trained models for the YieldOps public-data yield workflow",
                    "description": DESCRIPTION,
-                   "files": files_payload, "convertToCsv": False}
+                   "files": files_payload, "categoryIds": []}
         status, body = api_json("POST", "/api/v1/datasets/create/new",
                                 payload, timeout=300)
         action = "create/new"

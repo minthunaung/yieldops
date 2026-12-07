@@ -16,6 +16,7 @@
     "wafer-map",
     "wm-811k",
     "lot-disjoint",
-    "yield"
+    "yield",
+    "cnn"
   ]
 }
