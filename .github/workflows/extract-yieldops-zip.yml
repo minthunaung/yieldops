@@ -11,10 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip the v2 bundle
+      - name: Unzip the bundle
         run: |
-          unzip -o yieldops-code-v2.zip
-          rm yieldops-code-v2.zip
+          unzip -o yieldops-code.zip
+          rm yieldops-code.zip yieldops-code-v2.zip
           rm .github/workflows/extract-yieldops-zip.yml
       - name: Commit extracted files
         run: |
