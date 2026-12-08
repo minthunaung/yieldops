@@ -18,7 +18,7 @@ defines the method only.
   case (test results, process data, pre-silicon evidence, change log).
   If one reviewer had extra evidence, the agreement number is meaningless
   — record any evidence asymmetry in `disagreement_notes`.
-- **Same guide:** both reviewers use `LABELLING_GUIDE.md` v1. If the
+- **Same guide:** both reviewers use the current `LABELLING_GUIDE.md`. If the
   guide changes mid-way, restart the count — do not mix guide versions.
 
 ## 2. What to record
