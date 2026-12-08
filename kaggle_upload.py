@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Upload YieldOps trained models to Kaggle as a public dataset.
 
-Flow (Kaggle API v1, same bearer credential as the verified view/download
-helper in ~/workspace/custom-connectors/custom.kaggle/bin/kaggle.py):
+Flow (Kaggle API):
   1. POST /api/v1/datasets/upload/file/{size}/{mtime}  -> {token, createUrl}
   2. PUT createUrl (signed, no auth) with the file bytes (via curl, streams)
   3. POST /api/v1/datasets/create/new with the file tokens

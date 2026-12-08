@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
 """Upload YieldOps trained models to Kaggle as a public dataset.
 
-Flow (Kaggle API v1, same bearer credential as the verified view/download
-helper in ~/workspace/custom-connectors/custom.kaggle/bin/kaggle.py):
-  1. POST /api/v1/datasets/upload/file/{size}/{mtime}  -> {token, createUrl}
+Flow:
+  1. POST /api/v1/blobs/upload  -> {token, createUrl}
   2. PUT createUrl (signed, no auth) with the file bytes (via curl, streams)
-  3. POST /api/v1/datasets/create/new with the file tokens
-     (or /api/v1/datasets/create/version/{owner}/{slug} if it already exists)
+  3. POST /api/v1/datasets/create/version/{owner}/{slug}
 
 Run:  python3 kaggle_upload_models.py [--dry-run]
 State (upload tokens) is kept in kaggle_upload_state.json next to this script
 so a re-run skips files already uploaded. Tokens are never printed.
-
-Min approved this run at 08:27 JST 8 Dec 2026, including running upload code despite the execution-risk flag.
 """
 import json
 import os
@@ -33,37 +29,36 @@ STATE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                           "kaggle_upload_state.json")
 
 FILES = [
-    ("cnn_lot_disjoint.pt", "4-block CNN, WM-811K lot-disjoint, test acc 0.924 / macro-F1 0.740"),
+    ("cnn_lot_disjoint.pt", "5-block CNN, WM-811K lot-disjoint, test acc 98.3% / macro-F1 0.906"),
     ("cnn_lot_disjoint_per_class.csv", "CNN per-class precision/recall/F1, full lot-disjoint test n=25,518"),
-    ("cnn_lot_disjoint_summary.md", "CNN run details: smoke + full 10-epoch run on Kaggle 2x T4"),
-    ("mixedwm38_rf.joblib", "RandomForest 150 trees, MixedWM38 multi-label, macro-F1 0.894"),
+    ("cnn_lot_disjoint_summary.md", "CNN run details: 5-block model, Kaggle free Tesla T4"),
+    ("mixedwm38_rf.joblib", "RandomForest, MixedWM38 multi-label wafer patterns"),
     ("mixedwm38_rf.txt", "MixedWM38 RF: features, split, load line"),
+    ("mixedwm38_threshold_summary.md", "MixedWM38 tuned thresholds: subset acc 61.9%, Hamming 93.2%, macro-F1 0.900"),
+    ("mixedwm38_thresholds.json", "MixedWM38 tuned per-label thresholds"),
     ("ai4i_rf.joblib", "RandomForest 300 trees, AI4I any-failure, fail-F1 0.621"),
     ("ai4i_rf.txt", "AI4I RF: features, split, load line"),
     ("cmapss_rf_rul.joblib", "RandomForest regressor 200 trees, C-MAPSS RUL, MAE 29.39"),
     ("cmapss_rf_rul.txt", "C-MAPSS RUL RF: features, split, load line"),
     ("cmapss_rf_imminent.joblib", "RandomForest 200 trees, C-MAPSS imminent failure, F1 0.873"),
     ("cmapss_rf_imminent.txt", "C-MAPSS imminent RF: features, split, load line"),
-    ("wm811k_rf.joblib", "RandomForest 200 trees, WM-811K lot-disjoint, macro-F1 0.420"),
+    ("wm811k_rf.joblib", "WM-811K RandomForest, test acc 93.3% / macro-F1 0.545"),
     ("wm811k_rf.txt", "WM-811K RF: features, split, load line"),
-    ("wm811k_rf.joblib", "RandomForest 300 trees, WM-811K lot-disjoint, macro-F1 0.545"),
-    ("wm811k_rf.txt", "WM-811K RF: features, split, load line"),
-    ("rf_summary.md", "RF run details: radial/angular features, per-class F1"),
-    ("rf_per_class.csv", "RF per-class precision/recall/F1, lot-disjoint test n=3,259"),
-    ("mixedwm38_thresholds.json", "MixedWM38 per-label thresholds, tuned on validation only"),
-    ("mixedwm38_threshold_summary.md", "MixedWM38 threshold tuning details, macro-F1 0.900"),
-    ("README.md", "Dataset README: models, metrics, benchmarks, load instructions, safety, licence"),
+    ("rf_per_class.csv", "RF per-class precision/recall/F1, lot-disjoint subset n=3,259"),
+    ("rf_summary.md", "RF run details: radial/angular features, lot-disjoint subset"),
+    ("README.md", "Dataset README: models, metrics, benchmarks, load instructions, licence"),
 ]
 
 DESCRIPTION = (
     "Trained models for the YieldOps public-data yield workflow: classify yield "
     "loss as Test / Product / Technology, then improve. CNN (WM-811K, lot-disjoint, "
-    "test accuracy 0.924 / macro-F1 0.740) plus WM-811K RF (macro-F1 0.545) and MixedWM38 tuned thresholds (macro-F1 0.900), plus RandomForest baselines for WM-811K, "
-    "MixedWM38 (macro-F1 0.894), AI4I tool-fault (fail-F1 0.621) and NASA C-MAPSS "
-    "RUL (MAE 29.39). All trained only on public data; no company data. "
-    "Code that trains these models is on GitHub; this dataset holds the model "
-    "files. Benchmarks cited, not ours: FabEye CNN 0.858, Wang et al. MixedWM38 "
-    "93.20%, VCDiag AES top-1 0.869 / top-3 0.970."
+    "test accuracy 98.3% / macro-F1 0.906, n=25,518) plus WM-811K RandomForest "
+    "(93.3% / 0.545) and MixedWM38 tuned thresholds (subset accuracy 61.9%, "
+    "Hamming 93.2%, macro-F1 0.900), plus RandomForest baselines for AI4I tool-fault "
+    "(fail-F1 0.621, ROC-AUC 0.957) and NASA C-MAPSS RUL (MAE 29.39, imminent-failure "
+    "F1 0.873). All trained only on public data; no company data. "
+    "Code: https://github.com/minthunaung/yieldops. "
+    "Benchmarks cited, not ours: FabEye CNN 96.5% / 0.858, Wang et al. MixedWM38 93.20%."
 )
 
 
@@ -166,7 +161,7 @@ def main():
     files_payload = [{"token": tokens[name], "description": desc}
                      for name, desc in FILES]
     if exists:
-        payload = {"versionNotes": "WM-811K RF (macro-F1 0.545) + MixedWM38 tuned thresholds (macro-F1 0.900); CNN with augmentation still running",
+        payload = {"versionNotes": "Shorter description with current model scores; same 18 files",
                    "files": files_payload,
                    "description": DESCRIPTION}
         status, body = api_json(
@@ -194,26 +189,30 @@ def main():
     url = body.get("url") or f"https://www.kaggle.com/datasets/{OWNER}/{SLUG}"
     print(f"CREATED ref={ref} url={url} status={body.get('status')}", flush=True)
 
-    # Verify: view the dataset and list files
+    # Verify: list files (the view endpoint returns an empty files array)
+    # and check the description + version on the view endpoint.
     for attempt in range(6):
         time.sleep(15)
-        status, body = api_json("GET", f"/api/v1/datasets/view/{OWNER}/{SLUG}")
-        if status == 200:
-            files = body.get("files", [])
-            print(f"VERIFY view status=200 totalBytes={body.get('totalBytes')} "
-                  f"files={len(files)}", flush=True)
-            for f in files:
-                print(f"  {f.get('name')} {f.get('totalBytes')} bytes", flush=True)
-            names = {f.get("name") for f in files}
-            missing = [n for n, _ in FILES if n not in names]
+        status, body = api_json("GET", f"/api/v1/datasets/list/{OWNER}/{SLUG}")
+        if status == 200 and isinstance(body, dict):
+            live = {f.get("name") for f in body.get("datasetFiles", [])}
+            print(f"VERIFY list status=200 files={len(live)}", flush=True)
+            missing = [n for n, _ in FILES if n not in live]
             if missing:
                 print(f"VERIFY MISSING: {missing}", flush=True)
                 return 1
-            print(f"VERIFY OK: all {len(FILES)} files present. "
-                  f"URL: https://www.kaggle.com/datasets/{OWNER}/{SLUG}", flush=True)
-            return 0
+            vstatus, vbody = api_json("GET", f"/api/v1/datasets/view/{OWNER}/{SLUG}")
+            if vstatus == 200:
+                print(f"VERIFY view status=200 version={vbody.get('currentVersionNumber')} "
+                      f"totalBytes={vbody.get('totalBytes')}", flush=True)
+                if vbody.get("description") != DESCRIPTION:
+                    print("VERIFY FAILED: live description does not match", flush=True)
+                    return 1
+                print(f"VERIFY OK: all {len(FILES)} files present, description matches. "
+                      f"URL: https://www.kaggle.com/datasets/{OWNER}/{SLUG}", flush=True)
+                return 0
         print(f"verify attempt {attempt}: status={status}", flush=True)
-    print("VERIFY FAILED: dataset view did not return 200", flush=True)
+    print("VERIFY FAILED: dataset did not verify", flush=True)
     return 1
 
 
