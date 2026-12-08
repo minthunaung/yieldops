@@ -7,7 +7,7 @@ The demo artifact was not edited; VCDiag / Kaggle were not touched.
 
 ## Method
 
-- **Base pipeline (exact v1):** `load_mixedwm38()` from `demo_extended.py`,
+- **Base pipeline (baseline, default 0.50 thresholds):** `load_mixedwm38()` from `demo_extended.py`,
   184 features, RandomForest 150 trees,
   `class_weight=balanced_subsample`, seed 42, stratified-by-combo 80/20
   split, seed 42 — **train 30,412 / test 7,603**.
@@ -20,7 +20,7 @@ The demo artifact was not edited; VCDiag / Kaggle were not touched.
   per label, so this also maximises validation macro-F1. Tie-break:
   highest F1, then threshold closest to 0.50, then lower threshold.
 - **Final model:** re-trained on the FULL train set (30,412, seed 42) and
-  evaluated on the held-out test set (7,603) twice — default 0.50 (v1)
+  evaluated on the held-out test set (7,603) twice — default 0.50 (baseline)
   and the tuned thresholds. The test set was never used for tuning.
 
 ## Tuned thresholds
@@ -52,19 +52,19 @@ do not over-read it.
 
 ## Test scores (full-train model, n = 7,603) — the held-out result
 
-| Metric | v1 @ 0.50 (this run) | Tuned | Change vs this run | v1 as previously reported |
+| Metric | Baseline @ 0.50 (this run) | Tuned | Change vs this run | Baseline as previously reported |
 |---|---|---|---|---|
 | Subset accuracy | 0.623 | 0.619 | −0.004 | 0.620 |
 | Hamming accuracy | 0.931 | 0.932 | +0.001 | 0.931 |
 | Hamming loss | 0.069 | 0.068 | −0.001 | 0.069 |
 | Macro-F1 | 0.895 | **0.900** | +0.005 | 0.894 |
 
-Exact label sets on test: v1 4,736 / 7,603 (62.3%); tuned 4,707 / 7,603
+Exact label sets on test: baseline 4,736 / 7,603 (62.3%); tuned 4,707 / 7,603
 (61.9%).
 
-## Per-label F1 on test (v1 → tuned)
+## Per-label F1 on test (baseline → tuned)
 
-| Label | Support | v1 F1 | Tuned F1 | Δ F1 | Tuned P / R |
+| Label | Support | Baseline F1 | Tuned F1 | Δ F1 | Tuned P / R |
 |---|---|---|---|---|---|
 | Center | 2,600 | 0.920 | 0.920 | 0.000 | 0.889 / 0.954 |
 | Donut | 2,400 | 0.920 | 0.921 | +0.002 | 0.950 / 0.894 |
@@ -75,7 +75,7 @@ Exact label sets on test: v1 4,736 / 7,603 (62.3%); tuned 4,707 / 7,603
 | Random | 3,800 | 0.786 | 0.786 | 0.000 | 0.725 / 0.858 |
 | Scratch | 173 | 0.852 | 0.875 | +0.022 | 0.929 / 0.827 |
 
-## Comparison to v1 and interpretation
+## Comparison to baseline and interpretation
 
 - **Macro-F1 improves a little, subset accuracy falls a little.**
   Tuning was optimised for per-label F1, and that is what improved:
@@ -94,13 +94,13 @@ Exact label sets on test: v1 4,736 / 7,603 (62.3%); tuned 4,707 / 7,603
   small cost to exact-set accuracy. If the demo optimises for exact
   label sets, keep 0.50; if it optimises for finding every pattern
   present, use the tuned thresholds.
-- **Reproduction note:** this run's v1 re-run gives subset 0.623 /
+- **Reproduction note:** this run's baseline re-run gives subset 0.623 /
   Hamming 0.931 / macro-F1 0.895, vs the previously reported
   0.620 / 0.931 / 0.894 (`results/mixedwm38_diagnose.json`). Same
   pipeline, code and seeds; the ±0.003 difference is a re-run
   difference in this environment (scikit-learn 1.9.1 in the project
-  `.venv`). All tuned-vs-v1 comparisons above use the same-run v1 so
-  they are apples-to-apples; against the previously reported v1 the
+  `.venv`). All tuned-vs-baseline comparisons above use the same-run baseline so
+  they are apples-to-apples; against the previously reported baseline the
   tuned result is subset −0.001, Hamming +0.001, macro-F1 +0.006.
 
 ## Limitations
@@ -111,6 +111,6 @@ Exact label sets on test: v1 4,736 / 7,603 (62.3%); tuned 4,707 / 7,603
 - Grid step 0.05 is coarse; a finer grid or OOB/CV probabilities could
   squeeze a little more, but the validation→test transfer (+0.007 →
   +0.005 macro-F1) already shows the gain is real but small.
-- Same caveats as v1: HF mirror, not the original dataset; random split
+- Same caveats as the baseline run: HF mirror, not the original dataset; random split
   (no lot field, so no lot-disjoint check); label-name order is
   alphabetical C2–C9, verified against spatial statistics.
