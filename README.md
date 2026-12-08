@@ -8,7 +8,7 @@ Infineon data anywhere. Synthetic labelling is marked synthetic wherever used.
 
 | Model | Headline |
 |---|---|---|
-| CNN, WM-811K | test accuracy **92.4%**, macro-F1 **0.740** (n=25,518 wafers / 1,615 lots, lot-disjoint, 10 epochs). A deeper CNN with augmentation is running on free Kaggle 2x T4 — no score from it yet, do not quote one |
+| CNN, WM-811K | test accuracy **98.3%**, macro-F1 **0.906** (n=25,518 wafers / 1,615 lots, lot-disjoint). 5-block CNN, 25 epochs, rotation/flip augmentation, no balanced sampler — removing the sampler was the fix (v2 with sampler: 84.8% / 0.707) |
 | RF, WM-811K | lot-disjoint accuracy **93.3%**, macro-F1 **0.545** (300 trees, 289 features: + radial/angular profiles + spatial stats) |
 | MixedWM38 RF | subset accuracy **61.9%**, Hamming **93.2%**, macro-F1 **0.900** (per-label thresholds tuned on validation only: Scratch 0.30, Donut/Edge-Loc/Edge-Ring/Loc 0.45, others 0.50) |
 | AI4I RF | fail-F1 **0.621**, ROC-AUC **0.957** (TWF-only F1 0.000 — route to Review) |
@@ -26,7 +26,7 @@ The trained models live on Kaggle, because the two largest files (625 MB,
 
 | File | Model | Headline, measured |
 |---|---|---|
-| `cnn_lot_disjoint.pt` | 4-block CNN, WM-811K, 10 epochs on Kaggle 2x T4 | test accuracy **92.4%**, macro-F1 **0.740** (n=25,518 wafers / 1,615 lots, lot-disjoint) |
+| `cnn_lot_disjoint.pt` | 5-block CNN, WM-811K, 25 epochs on Kaggle 2x T4 | test accuracy **98.3%**, macro-F1 **0.906** (n=25,518 wafers / 1,615 lots, lot-disjoint) |
 | `wm811k_rf.joblib` | RandomForest 300 trees, WM-811K, 289 features | lot-disjoint accuracy **93.3%**, macro-F1 **0.545** (Edge-Loc 0.33, Loc 0.11; Scratch still 0.00) |
 | `mixedwm38_rf.joblib` | RandomForest 150 trees, multi-label, MixedWM38 | subset accuracy **61.9%**, Hamming **93.2%**, macro-F1 **0.900** (with per-label thresholds in `mixedwm38_thresholds.json`) |
 | `ai4i_rf.joblib` | RandomForest 300 trees, AI4I | fail-F1 **0.621**, ROC-AUC **0.957** (TWF-only F1 0.000 — route to Review) |
@@ -49,6 +49,8 @@ copy elsewhere.
 - Wang et al., MixedWM38 deformable CNN: 93.20% accuracy (their number).
 - VCDiag (Luu et al., MLCAD 2025): OpenTitan AES LightGBM top-1 0.869 /
   top-3 0.970; FabScalar 0.770 / 0.941. Cited, not reproduced here.
+- VCDiag, our reproduction (same paper, OpenTitan AES): LightGBM ensemble
+  top-1 0.8718 / top-3 0.9616 (n=2,138 test cases); paper LightGBM 0.869 / 0.970.
 
 Our numbers are honest lot-disjoint / chronological / engine-disjoint baselines
 with simple models; the gap to the benchmarks is the gap the workflow is meant
@@ -75,8 +77,8 @@ Test / Product / Technology task, and no public dataset labels it.
 - `train_cnn_kaggle.py` / `gpu/wm811k-lot-disjoint-cnn.ipynb` — CNN training
   (Kaggle 2x T4, lot-disjoint split, seed 42). Colab variant alongside.
 - `train_cnn_kaggle.py` / `gpu/wm811k-lot-disjoint-cnn.ipynb` — CNN
-  training with augmentation, class-balanced sampling, 5-block CNN, 25 epochs —
-  running on Kaggle, no score from it yet.
+  training with augmentation, 5-block CNN, 25 epochs, no balanced sampler —
+  measured 8 Dec 2026: accuracy 98.3%, macro-F1 0.906.
 - `lot_disjoint_fabeye.py` — WM-811K lot-disjoint RandomForest baseline.
 - `rf_lot_disjoint.py` — WM-811K lot-disjoint RandomForest
   (radial/angular profiles + spatial stats, macro-F1 0.545).
@@ -114,8 +116,8 @@ python3 mixedwm38_diagnose.py    # ~2.5 min, CPU
 ```
 
 The CNN needs a GPU: run `gpu/wm811k-lot-disjoint-cnn.ipynb` on free Kaggle
-(2x T4, ~4.5 min for 10 epochs) or Colab. VCDiag (pre-silicon arm) is a
-separate, still-running workstream and is not in this repo's headline numbers.
+(2x T4) or Colab. VCDiag (pre-silicon arm) is now measured — ensemble top-1
+0.8718 / top-3 0.9616 on OpenTitan AES (n=2,138); see LinkedIn Part 2.
 
 ## Licence
 
