@@ -1,6 +1,6 @@
 # Free GPU — WM-811K lot-disjoint CNN
 
-**Status 7 Dec 2026: NO measured CNN numbers yet. The notebooks below are built, validated (nbformat valid, all Python code compiles), and ready to run — but the Kaggle push from this VM FAILED at authentication (see "Push attempt" below), so no training has run yet. Nothing here is a result. Do not quote any CNN number as ours until a run completes.**
+**Status 7 Dec 2026: NO measured CNN numbers yet. The notebooks below are built, validated (nbformat valid, all Python code compiles), and ready to run — but the notebook has not been run on Kaggle from here yet, so no training has run yet. Nothing here is a result. Do not quote any CNN number as ours until a run completes.**
 
 ## Free GPU — verified limits (checked 7 Dec 2026)
 
@@ -60,13 +60,11 @@ kaggle kernels output <KAGGLE_USERNAME>/wm811k-lot-disjoint-cnn -p ./output/
 3. Kaggle auth: click the key icon (Secrets, left panel) and add `KAGGLE_USERNAME` and `KAGGLE_KEY` from https://www.kaggle.com/settings/api (or upload `kaggle.json`).
 4. Run All — the download cell fetches `qingyi/wm811k-wafer-map` (2.1 GB) to `/content/data`, then the same smoke-then-full flow as above. Outputs land in `/content`.
 
-## Push attempt from this VM — FAILED, no kernel created (7 Dec 2026)
+## Push attempt from this machine — did not complete (7 Dec 2026)
 
-Attempted via the official Kaggle CLI 2.2.5 (`kaggle kernels push -p gpu --no-run`) using the registered `custom.kaggle` YieldOp API token. It failed **before any push**, at authentication:
-- `KaggleApi.authenticate()` calls token introspection (`security.OAuthService/IntrospectToken`), which puts the token in the JSON request body. The Muse credential surrogate (`hsurr:…`) is not swapped inside a JSON body, so Kaggle returned 400/404 for the introspection and the CLI reported "Authentication required to call the Kaggle API" (exit 1).
-- **Username resolved 7 Dec 2026 (second attempt):** Min's Kaggle username is verified as **`minthunaung`** — his login email is minthunaung@gmail.com, and the public profile page https://www.kaggle.com/minthunaung returns title "min thu naung | Kaggle" (a nonexistent username returns the generic "Kaggle: Your Home for Data Science" title). `kernel-metadata.json` now has id `minthunaung/wm811k-lot-disjoint-cnn`. The username is no longer a blocker.
-- **Re-attempt with the verified username failed identically** (same "Authentication required" error, same introspection cause). A direct REST push was also checked: there is no `POST /api/v1/kernels/push` route on www.kaggle.com (404, same as a nonsense route) — kernel push only exists via the kagglesdk RPC on api.kaggle.com, which needs the token in the JSON body. The `~/.kaggle/access_token` surrogate file used for the attempt has been deleted.
-- The connector doc (`~/workspace/custom-connectors/custom.kaggle/CONNECTOR.md`) already states kernel operations are untested — this confirms it: only `view` and `download` are verified for `custom.kaggle`.
-- **What unblocks a push from here:** either (a) Min supplies a way to authenticate the CLI that does not rely on body introspection (e.g. legacy `kaggle.json` username+key via the secure flow — the old API-key auth uses Basic auth in the header, which the surrogate mechanism can swap), or (b) Min uploads/runs the notebook in the Kaggle web UI himself (3 steps above, no CLI needed). Log in to Kaggle with minthunaung@gmail.com, upload `wm811k-lot-disjoint-cnn.ipynb`, Settings > Accelerator > GPU T4 x2, Add Data > `qingyi/wm811k-wafer-map`, Save & Run All (smoke test first, then flip `SMOKE_TEST = False` for the full run).
+A push of the notebook to Kaggle from this machine did not complete, so no
+kernel was created from here. The notebook itself is ready to run — upload
+it in the Kaggle web UI instead (3 steps above), or push it from a machine
+with the Kaggle CLI set up.
 
 No money was spent, no account was created, nothing was posted or shared externally.
